@@ -1,0 +1,498 @@
+\maketitle
+
+\section{Heath Jarrow Morton}
+
+\subsection{Introduction \& Theoretical Background}
+
+The Heath Jarrow Morton (HJM) (Heath, D et al.\ 1992) approach to modelling the
+entire forward curve represented a significant breakthrough in pricing fixed
+income products. The key concept in their approach was to model the whole forward
+rate curve and not just the short end.
+
+Instead of modelling short term interest rates and deriving forward rates from
+that model, instead they began by modelling the entire forward curve. Yield curve
+fitting occurs implicitly within the model since forward rates are known today and
+hence calibration is not required.
+
+The theory begins from the equation for the price of a zero-coupon bond (ZCB):
+\begin{equation}
+Z(t;T) = e^{-\int_t^T F(t;s)\,ds} \tag{1.1}
+\end{equation}
+Rearranging this, an expression for the forward rate is obtained:
+\begin{equation}
+F(t;T) = -\frac{\partial}{\partial T}\log Z(t;T) \tag{1.2}
+\end{equation}
+In the HJM model a ZCB evolves according to:
+\begin{equation}
+dZ(t;T) = \mu(t;T)Z(t;T)\,dt + \sigma(t;T)Z(t;T)\,dX \tag{1.3}
+\end{equation}
+Note that time $t$ evolves but the maturity date $T$ is fixed. Also since
+$Z(t;t)=1 \Rightarrow \sigma(t,t)=0$. Now differentiating (1.2) with respect to
+$t$ and substituting from (1.3) results in an equation for the evolution of the
+forward curve:
+\begin{equation}
+dF(t;T) = \frac{\partial}{\partial T}\!\left(\tfrac{1}{2}\sigma^2(t;T) -
+\mu(t;T)\right)dt - \frac{\partial}{\partial T}\sigma(t;T)\,dX \tag{1.4}
+\end{equation}
+Under a no arbitrage condition it can be shown that
+\begin{equation}
+\mu(t,T) = r(t) + \lambda(t)\sigma(t,T) \tag{1.5}
+\end{equation}
+where $r(t)$ is the risk free rate and $\lambda(t)$ is the market price of
+(interest rate) risk. Also in the risk neutral world $\mu(t,T)=r(t)$, and the
+expected return on a ZCB must be $r$. The risk neutral ZCB therefore can be
+expressed as:
+\begin{equation}
+dZ(t;T) = r(t)Z(t;T)\,dt + \sigma(t;T)Z(t;T)\,dX \tag{1.6}
+\end{equation}
+Now the stochastic differential equation (SDE) for the risk neutral forward rate
+curve can be written as:
+\begin{equation}
+dF(t,T) = m(t,T)\,dt + \upsilon(t,T)\,dX \tag{1.7}
+\end{equation}
+where
+\begin{equation}
+\upsilon(t;T) = -\frac{\partial}{\partial T}\sigma(t,T) \tag{1.8}
+\end{equation}
+is the forward rate volatility and $m$ is the drift of the risk neutral forward
+rate. From (1.4) the drift in the forward rate is given by
+\begin{equation}
+\frac{\partial}{\partial T}\!\left(\tfrac{1}{2}\sigma^2(t,T)-\mu(t,T)\right) =
+\upsilon(t,T)\int_t^T \upsilon(t,s)\,ds -
+\frac{\partial}{\partial T}\mu(t,T) \tag{1.9}
+\end{equation}
+since $\sigma(t,t)=0$. In the risk neutral world $\mu(t,T)=r(t)$ and so the drift
+of the risk-neutral forward rate is related to its volatility by
+\begin{equation}
+m(t,T) = \upsilon(t,T)\int_t^T \upsilon(t,s)\,ds \tag{1.10}
+\end{equation}
+Pricing derivatives involves finding the expected value of all cashflows in a
+risk-neutral framework. However the HJM model is non-Markovian and hence a partial
+differentiation approach to pricing is infeasible. Therefore the remaining choice
+is to simulate the evolution of the risk neutral forward rates using Monte Carlo
+simulation. This involves simulating the entire forward rate curve, calculating
+the value of all cashflows by discounting at the realised spot rate $r(t)$. To do
+this we must choose a model for the forward rate volatility $\upsilon(t,T)$. Note
+that today $t^{*}$ we already know the forward rate curve $F(t^{*},T)$.
+
+\subsection{Musiela Parameterisation}
+
+Often the model for the volatility structure will be of the form
+\begin{equation}
+\upsilon(t,T) = \bar{\upsilon}(t,T-t) \tag{1.11}
+\end{equation}
+meaning that the volatility will be modelled at each maturity rather than at each
+maturity date. Musiela (Musiela, M 1993) introduced a form of parameterisation
+whereby $\tau$ is defined as the maturity period $T-t$, and so
+\begin{equation}
+\upsilon(t,T)=\bar{\upsilon}(t,\tau)\quad\text{and}\quad
+\bar{F}(t,\tau)=F(t,t+\tau) \tag{1.12}
+\end{equation}
+Hence the SDE for the forward rate can be written as
+\begin{equation}
+d\bar{F}(t,\tau) = \left(\bar{\upsilon}(t,\tau)\int_0^\tau
+\bar{\upsilon}(t,s)\,ds + \frac{\partial F(t,\tau)}{\partial\tau}\right)dt +
+\bar{\upsilon}(t,\tau)\,dX \tag{1.13}
+\end{equation}
+
+\subsection{Multi-factor HJM}
+
+So far the HJM model that has been introduced is a single factor model, which
+implies that all rates are perfectly correlated. To incorporate richer dynamics,
+the model can be extended to a multi-factor model. The SDE for a multi-factor
+model can be written as
+\begin{equation}
+dF(t,T) = \left(\sum_{i=1}^N \upsilon_i(t,T)\int_t^T \upsilon_i(t,s)\,ds\right)dt
++ \sum_{i=1}^N \upsilon_i(t,T)\,dX_i \tag{1.14}
+\end{equation}
+The Musiela Parameterisation for multi-factor HJM is as follows:
+\begin{equation}
+d\bar{F}(t,\tau) = \left(\sum_{i=1}^d \bar{\upsilon}_i(t,\tau)\int_t^\tau
+\bar{\upsilon}_i(t,s)\,ds + \frac{\partial\bar{F}(t,\tau)}{\partial\tau}\right)dt
++ \sum_{i=1}^d \bar{\upsilon}_i(t,\tau)\,dX_i \tag{1.15}
+\end{equation}
+where $d<n$.
+
+\subsection{Principal Component Analysis}
+
+A key step in the HJM model is to estimate the volatility structure
+$\upsilon(t,T)$. This can be done by choosing a volatility structure to match
+historical data. If forward rate time series are available for a number of years
+the variance-covariance matrix between the changes in the rates at different
+maturities can be calculated. Principal Component Analysis is a technique for
+finding common movements in the rates, by finding the eigenvalues and
+eigenvectors of the variance-covariance matrix calculated from the historical
+data. It is not uncommon to find that the first two factors account for 95\% of
+the dynamics.
+
+Suppose a vector stochastic process $F(t)=(F_1(t),\dots,F_n(t))$ is being
+modelled with the following system of SDEs:
+\begin{equation}
+\begin{aligned}
+dF_1(t) &= m_1(t)\,dt + \sigma_1(t)\,dW_1\\
+&\;\;\vdots\\
+dF_n(t) &= m_n(t)\,dt + \sigma_n(t)\,dW_n
+\end{aligned} \tag{1.16}
+\end{equation}
+where $m_i$ and $\sigma_i$ are drift and volatility and $(W_1,\dots,W_n)$ are
+$n$-dimensional Brownian motions with certain correlation. Let $\Sigma$ be the
+variance-covariance matrix of $dF$. $\Sigma$ is a symmetric matrix and can
+therefore be factorised into the following form
+\begin{equation}
+\Sigma = V\Lambda V' \tag{1.17}
+\end{equation}
+where $V$ is a matrix of eigenvectors and $\Lambda$ is a diagonal matrix with the
+eigenvalues of $\Sigma$ on its diagonal. Since $\Sigma$ is positive semi-definite
+it can further be factorised as
+\begin{equation}
+\Sigma = V\Lambda^{1/2}\left(V\Lambda^{1/2}\right)' \tag{1.18}
+\end{equation}
+The diffusions in equation (1.16) can now be expressed in terms of independent
+Brownian motions $dX$ as
+\begin{equation}
+V\Lambda^{1/2}\,d\mathbf{X} \tag{1.19}
+\end{equation}
+The $dX$ are the principal components with associated variance
+$\mathrm{diag}(\Lambda)$. Now the variance of the $i^{\text{th}}$ component is
+\begin{equation}
+\frac{\lambda_i}{\sum_{k=1}^n \lambda_k} \tag{1.20}
+\end{equation}
+The volatility factors can now be expressed as
+\begin{equation}
+\bar{\upsilon}_i(\tau_j) = \sqrt{\lambda_i}\,(V_i)_j \tag{1.21}
+\end{equation}
+where $\tau_j$ is the maturity and $(V_i)_j$ is the $j^{\text{th}}$ entry in
+vector $V_i$. It is now possible to choose only the $d$ largest factors so that
+equation (1.16) can be written as
+\begin{equation}
+\begin{aligned}
+dF_1(t) &= m_1(t)\,dt + \sum_{i=1}^d \sqrt{\lambda_i}\,V_{i1}\,dX_i\\
+&\;\;\vdots\\
+dF_n(t) &= m_n(t)\,dt + \sum_{i=1}^d \sqrt{\lambda_i}\,V_{in}\,dX_i
+\end{aligned} \tag{1.22}
+\end{equation}
+
+\subsection{Calculating Risk Neutral Drift}
+
+The final step to complete the above SDE is to calculate the risk neutral drift
+$m(t,T)$ which is given by equation (1.10). This requires calculation of the
+integral of the volatility $\bar{\upsilon}(t,\tau)$. In reality we have discrete
+points at which the volatility is known instead of a continuous volatility
+function. Therefore it is necessary to find a continuous approximation of the
+volatility to enable it to be integrated. For the purposes of this project a
+polynomial function is fitted. Three factors were used for the simulation, so
+three distinct polynomials were fitted to the data.
+
+\subsection{Derivative Pricing}
+
+Once the risk neutral drift calculation is complete it is possible to conduct the
+Monte Carlo simulation to price a wide variety of derivatives. Three examples are
+provided here, namely pricing ZCBs, and Caps and Floors.
+
+\subsubsection{Pricing ZCB}
+
+There are two ways to calculate a ZCB price using the HJM model: numeric
+integration of the current forward curve, and Monte Carlo simulation of future
+short rates. Numerical integration of the current forward curve is
+\begin{equation}
+Z(t,T) = \exp\!\left(-\int_0^\tau \bar{F}(t,s)\,ds\right) \tag{1.23}
+\end{equation}
+Monte Carlo simulation of future short rates can be implemented via
+\begin{equation}
+Z(t,T) = \exp\!\left(-\int_t^T r_s\,ds\right) \tag{1.24}
+\end{equation}
+The two methods are related since $r_s = \bar{F}(s,0)$. Typically when pricing an
+option $V$ interest rates are modelled using a deterministic function and so the
+discount factor can be taken outside the expectation:
+\begin{equation}
+V = e^{-r(T-t)}\,\mathbb{E}^{Q}\!\left[G(S_F)\,\middle|\,\mathcal{F}_t\right]
+\tag{1.25}
+\end{equation}
+However since interest rates in the HJM model are stochastic, the discount factor
+is random and therefore cannot be taken outside the expectation:
+\begin{equation}
+V = \mathbb{E}^{Q}\!\left[e^{-\int_t^T r_s\,ds}\,G(S_F)\,\middle|\,
+\mathcal{F}_t\right] \tag{1.26}
+\end{equation}
+Therefore each simulation must have its own discount factor.
+
+\subsubsection{Pricing Caps and Floors}
+
+A cap is a contract that guarantees to its holder that otherwise floating rates
+will not exceed a specified amount. A typical cap contract involves payments at
+times $t_i$ of a variable interest on a principal with the cashflow taking the
+form
+\begin{equation}
+\max(r_L - r_c, 0) \tag{1.27}
+\end{equation}
+multiplied by the principal and by the tenor of the interest payments. Here $r_L$
+is the floating rate (typically LIBOR) and $r_c$ is the fixed cap rate. Each of
+the individual cashflows is called a caplet; a cap is therefore a sum of caplets.
+If the floating rate is the spot rate, i.e.\ $r_L \approx r$, then a single caplet
+may be priced by solving the Bond Pricing Equation:
+\begin{equation}
+\frac{\partial V}{\partial t} + \tfrac{1}{2}\frac{\partial^2 V}{\partial r^2} +
+(u-\lambda w)\frac{\partial V}{\partial r} - rV = 0,\qquad
+V(r,t)=\max(r-r_c,0) \tag{1.28}
+\end{equation}
+A floor is similar in structure to a cap with the difference being that a floor
+bounds the interest rate from below. Each floorlet has a cash flow of
+\begin{equation}
+\max(r_f - r_L, 0) \tag{1.29}
+\end{equation}
+where $r_f$ is the fixed floor rate. Again $r_L \approx r$ so that the floorlet
+satisfies the Bond Pricing Equation
+\begin{equation}
+\frac{\partial V}{\partial t} + \tfrac{1}{2}\frac{\partial^2 V}{\partial r^2} +
+(u-\lambda w)\frac{\partial V}{\partial r} - rV = 0,\qquad
+V(r,t)=\max(r_f-r,0) \tag{1.30}
+\end{equation}
+Therefore a floorlet is a put on the spot rate.
+
+\paragraph{How to calculate the LIBOR rate:}
+The LIBOR rate can be considered to be the same as the ZCB yield:
+\begin{equation}
+L(t,T) = -\frac{\log Z(t,T)}{T-t} \tag{1.31}
+\end{equation}
+where $L(t,T)$ is the realised LIBOR rate with tenor equal to $\tau=T-t$. Using
+Musiela parameterisation once again the LIBOR rate can be defined as
+$L(t,T)=\bar{L}(t,\tau)$. The LIBOR rate can be evaluated numerically from the
+simulation using
+\begin{equation}
+\bar{L}(t,\tau) = \frac{\int_0^\tau \bar{f}(t,s)\,ds}{\tau} \tag{1.32}
+\end{equation}
+i.e.\ the average of the instantaneous forward rate over the tenor period.
+Assuming the forward rate is piecewise constant, the forward rate can be evaluated
+as
+\begin{equation}
+\bar{L}(t,\tau) = \frac{1}{n}\sum_{i=1}^n \bar{f}_i \tag{1.33}
+\end{equation}
+assuming that there are $n$ points evenly distributed between $[0,\tau]$.
+
+\paragraph{Algorithm to calculate present value of an interest rate option
+(caplet) using Monte Carlo Simulation.}
+Pricing an interest rate caplet with expiry $t_{i-1}$ which is settled at $t_i$,
+hence the tenor is $\tau=t_i-t_{i-1}$:
+\begin{itemize}[nosep]
+  \item Simulate forward curve to $t_{i-1}$.
+  \item Calculate current LIBOR rate $L(t_{i-1},t_i)$ using equation (1.33).
+  \item Calculate payoff $\max(L(t_{i-1},t_i)-K_c,0)$.
+  \item Continue to simulate forward curve to $t_i$.
+  \item Calculate discount factor $D(0,t_i)=\exp(-\int_0^{t_i} r_s\,ds)$.
+  \item Present Value the payoff to time 0, i.e.\
+        $D(0,t_i)\max(L(t_{i-1},t_i)-K_c,0)$.
+\end{itemize}
+
+\subsection{Implementation}
+
+\subsubsection{Analysis and Programming}
+This C++ port reproduces the analysis originally performed in Matlab. No external
+numerical packages are used beyond the Eigen linear-algebra library (for the
+eigen-decomposition and least-squares polynomial fits) and gnuplot (for the
+figures).
+
+\subsubsection{Source Data}
+Forward Curve Data was obtained from the Bank of England website. The data is
+daily data for the UK Government Liability Curve 2000--2004. The first column of
+the data set (1 month data) was taken from the ``UK instantaneous forward curve,
+short end'' data set while the remaining data was taken from the ``UK
+instantaneous forward curve'' which is presented in half yearly intervals out to
+25 years.
+
+\subsubsection{Programme}
+The programme reads the raw data, carries out the principal component analysis and
+polynomial fit, calculates the risk-neutral drift $M$, and then prices interest
+rate options by Monte Carlo simulation. Each step is described below.
+
+\paragraph{Calibration (was HJM.m).}
+\begin{enumerate}[nosep]
+  \item Raw data is read from a csv file.
+  \item The forward rate term structure and historic forward rate time series are
+        plotted (see Figure~\ref{fig:fwd} and Figure~\ref{fig:hist}).
+  \item The data is differenced, first because $dF$ is the variable of interest
+        and secondly because PCA can only be applied to stationary series.
+  \item An annualised covariance matrix is calculated, allowing for the 252 day
+        per year daycount convention.
+  \item PCA is performed; the three largest eigenvalues are selected and the
+        corresponding eigenvectors (principal components) are plotted (see
+        Figure~\ref{fig:pca}).
+  \item The volatility matrix for the 3 largest components is calculated according
+        to equation (1.21) and plotted (see Figure~\ref{fig:vol}).
+  \item Polynomials are fitted to the volatility matrix and plotted (see
+        Figure~\ref{fig:poly}).
+  \item The risk neutral drift $M$ is calculated using the interpolation
+        polynomials.
+\end{enumerate}
+
+%%FIG1%%
+%%FIG2%%
+%%FIG3%%
+%%FIG4%%
+%%FIG5%%
+
+\paragraph{Pricing a ZCB (was PriceZCB.m).}
+\begin{enumerate}[nosep]
+  \item The calibration data is loaded.
+  \item The timestep, number of years to simulate and number of MC simulations
+        are set.
+  \item The forward rate curve is propagated by Monte Carlo according to equation
+        (1.15).
+  \item Two approaches are used to price the ZCB: numerical integration of the
+        forward curve using the trapezium rule, and Monte Carlo simulation of the
+        short rate.
+  \item The result of both approaches is compared (see Figure~\ref{fig:zcb}).
+\end{enumerate}
+
+%%FIG6%%
+
+\paragraph{Pricing a Cap or Floor (was PriceCapFloor.m).}
+\begin{enumerate}[nosep]
+  \item The calibration data is loaded.
+  \item The input variables are defined: the cap/floor flag, notional, maturity,
+        strike, tenor and the number of caplets/floorlets.
+  \item The programme loops over the caplets, for each one running a MC simulation
+        to propagate the forward rate curve, calculating the LIBOR rate using
+        equation (1.33), calculating the payoff using equation (1.27) or (1.29),
+        computing the discount factor using equation (1.24) and discounting the
+        payoff to present value.
+  \item The expectation of the payoff gives the value of each caplet, and the cap
+        price is the sum of the caplet prices.
+\end{enumerate}
+
+The convergence of the Monte Carlo estimate for a single caplet is shown in
+Figure~\ref{fig:conv}.
+
+%%FIG7%%
+
+Table~\ref{tab:cap} provides a sample output for pricing a cap with Notional~1,
+Maturity~5 years, Strike~3\% and reference rate~6 month LIBOR.
+
+\begin{table}[H]
+\centering
+%%TABLE_CAP%%
+\caption{Sample output from the cap/floor pricer.}
+\label{tab:cap}
+\end{table}
+
+\subsection{Pricing Exotic Interest Rate Derivatives}
+
+Because the Monte Carlo engine simulates the \emph{entire} forward curve, not
+just the short rate, any derivative whose payoff depends on the curve at a future
+date can be priced with the same machinery. At a simulation time $t$ the curve
+$\bar{F}(t,\tau)$ is read directly off the simulation, and the discount factors
+seen at that time are reconstructed by integrating it,
+\begin{equation}
+P(t,t+\tau) = \exp\!\left(-\int_0^\tau \bar{F}(t,s)\,ds\right) \tag{1.34}
+\end{equation}
+which is the same numerical integration used for the ZCB in equation (1.23). Each
+path carries its own stochastic discount factor back to today, exactly as in the
+caplet algorithm. Two examples are given below.
+
+\paragraph{European swaption.}
+A payer swaption is an option to enter, at expiry $T_0$, a fixed-for-floating
+swap paying the fixed rate $K$. At $T_0$ the par forward swap rate and the level
+(annuity) are reconstructed from the simulated curve:
+\begin{equation}
+S(T_0) = \frac{1 - P(T_0,T_0+T_n)}{\sum_{i=1}^n \delta\,P(T_0,T_0+T_i)},\qquad
+A(T_0) = \sum_{i=1}^n \delta\,P(T_0,T_0+T_i) \tag{1.35}
+\end{equation}
+where $T_i = i\delta$ are the payment dates and $\delta$ the tenor between
+payments. The payer-swaption payoff is $A(T_0)\max(S(T_0)-K,0)$, discounted to
+today along each path. The forward swap rate implied by today's curve is
+$%%FWD_SWAP_RATE%%$.
+
+\paragraph{CMS spread option.}
+This is the product the multi-factor model was built for: it pays the difference
+between two swap rates of different tenors observed at $T_0$,
+\begin{equation}
+\max\big(S^{\text{long}}(T_0) - S^{\text{short}}(T_0) - K,\; 0\big) \tag{1.36}
+\end{equation}
+A single-factor model makes all rates perfectly correlated, so the two swap rates
+would move together and the option would carry almost no value beyond its
+intrinsic. The three-factor model calibrated here captures the de-correlation
+(twist and bend) between the short and long ends of the curve, giving the spread
+genuine optionality. The forward $10\text{y}-2\text{y}$ swap-rate spread implied
+by today's curve is only $%%FWD_SPREAD_BP%%$ basis points, yet the option has
+meaningful value precisely because of this de-correlation.
+
+Figure~\ref{fig:cmsgrid} shows the price as a function of strike for a range of
+long-leg tenors (short leg fixed at 2 years). The price falls smoothly with
+strike but stays strictly positive well beyond the small forward spread, and
+rises with the long-leg tenor as the de-correlation between the two rates grows.
+
+%%FIG8%%
+
+\paragraph{Bermudan swaption.}
+A Bermudan swaption may be exercised on any of a set of dates rather than only at
+a single expiry. We price a co-terminal payer Bermudan (the underlying swap
+always matures on the same date) by the Longstaff--Schwartz least-squares Monte
+Carlo method: the paths are simulated forward, and at each exercise date the
+immediate-exercise value of the remaining swap is compared against an estimate of
+the continuation value obtained by regressing the discounted future option value
+on a quadratic basis in the current swap rate (using in-the-money paths only).
+The option is exercised on a path when immediate exercise beats the estimated
+continuation. The resulting price must exceed that of the best single-exercise
+European, here $%%BERM_EURO%%$ per unit notional; the difference is the
+early-exercise premium.
+
+Regressing and exercising on the same paths introduces a small look-ahead
+(foresight) bias that, in expectation, makes the in-sample price too high. To
+quantify it, the fitted exercise policy is applied forward to a second,
+independent set of simulated paths --- a genuine out-of-sample valuation, which
+is instead (in expectation) slightly \emph{low}-biased because the policy is
+sub-optimal, so the two estimates bracket the true price. Here the out-of-sample
+value is $%%BERM_OOS%%$, which agrees with the in-sample figure to within Monte
+Carlo error, confirming the bias is negligible. Both are reported in
+Table~\ref{tab:exotic}.
+
+\begin{table}[H]
+\centering
+\small
+%%TABLE_EXOTIC%%
+\caption{Exotic interest rate derivative prices (Monte Carlo, with standard
+errors), all reusing the calibrated three-factor HJM engine. The Bermudan is
+shown both in-sample and out-of-sample (fitted policy applied to fresh paths).}
+\label{tab:exotic}
+\end{table}
+
+\subsection{Discussion}
+
+The major disadvantage of the HJM approach is that the Monte Carlo simulation is
+slow. As a result HJM is widely used in research but less widely applied in daily
+practice. Nevertheless the advantage of not having to calibrate is highly
+significant.
+
+The use of PCA to minimise the number of factors required for the model is also a
+major advantage. The polynomial fits to the principal components used here are
+relatively basic and based on Figure~\ref{fig:poly} it is clear that a significant
+improvement in fit could be achieved. The choice of 3 principal components /
+factors comes down to a choice between accuracy and speed.
+
+A key strength of the simulation-based approach is its generality. Because the
+engine evolves the \emph{entire} forward curve, the same machinery prices a wide
+range of products with no change to the model: the only work is to read the
+simulated curve at the relevant dates and form the payoff. This was demonstrated
+by extending the original caps/floors and ZCB examples to a European swaption, a
+CMS spread option and a Bermudan swaption, all reusing the calibrated three-factor
+engine (Table~\ref{tab:exotic}).
+
+The CMS spread option illustrates why the multi-factor model matters in practice.
+Its value is driven almost entirely by the de-correlation between the short and
+long ends of the curve --- the twist and bend captured by the second and third
+principal components. A single-factor model would force the two swap rates to move
+together and price the option at little more than intrinsic; Figure~\ref{fig:cmsgrid}
+shows that here the option retains material value far beyond the small forward
+spread, and grows with the maturity gap between the two legs. This is the concrete
+pay-off of the PCA exercise: the additional factors are not merely a better
+statistical fit to history, they are what give curve-shape derivatives their value.
+
+The Bermudan swaption shows the engine handling early exercise via the
+Longstaff--Schwartz regression, and also highlights the main pitfall of the
+method. Pricing on the same paths used to fit the exercise policy introduces a
+look-ahead bias; re-pricing the fitted policy out-of-sample on independent paths
+quantifies it, and the two estimates agreeing to within Monte Carlo error gives
+confidence in the result. Accuracy throughout is limited by the same factor noted
+above --- the simulation is slow, and the standard errors in Table~\ref{tab:exotic}
+shrink only as $1/\sqrt{n}$, so tighter prices (or Greeks, which were not computed
+here) would require either many more paths or variance-reduction techniques such
+as antithetic variates or control variates.
