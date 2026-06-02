@@ -1,10 +1,13 @@
 # HJM in C++
 
-A C++17 port of the MATLAB Heath-Jarrow-Morton (HJM) interest-rate model from
-`../HJM2/` (CQF Module 6 assignment). Running the program reproduces the
-**Heath Jarrow Morton** section of `../Report.pdf` as a LaTeX document: the
+A C++17 port of a MATLAB Heath-Jarrow-Morton (HJM) interest-rate model written
+for a CQF Module 6 assignment. Running the program reproduces the
+**Heath Jarrow Morton** section of the original report as a LaTeX document: the
 theory and equations come from a static template, while every figure, the
 cap-pricing table, and the embedded numbers are computed by the C++ code.
+
+**📄 [See the rendered report (PDF)](docs/hjm-report.pdf)** — the full output the
+program produces.
 
 ## What it does
 
@@ -71,3 +74,7 @@ intermediate `hjm.tex`, `fig*.gnu`, `fig*.dat`, and `fig*.pdf`.
   5-year cap (K=3%) prices to ≈0.131 vs the report's 0.13483.
 - The ZCB MC horizon is extended to 25 years (the committed `PriceZCB.m` used 10)
   so the MC curve overlays the numerical-integration curve across Figure 6.
+
+## License
+
+Released under the [MIT License](LICENSE).
